@@ -116,6 +116,6 @@ uvx --from meshtastic python meshtastic/configure_radio.py --port /dev/ttyACM0 -
 
 ## Docs
 
-`docs/hardware.md` (wiring, level shifting, power), `docs/meshtastic-setup.md`, `docs/espnow-hub.md`,
+`docs/hardware.md` (wiring, level shifting, power), `docs/pcb.md` (carrier board; Gerbers in `pcb/`, source in EasyEDA), `docs/meshtastic-setup.md`, `docs/espnow-hub.md`,
 `docs/home-assistant.md` (both packages, dashboard), `docs/future-meshtastic-espnow-module.md`. When behavior, pins, or the protocol change,
 update the README and the relevant doc in the same change. Mark untested assumptions with ⚠, matching the README.

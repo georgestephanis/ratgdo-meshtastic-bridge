@@ -94,6 +94,35 @@ Pick one. Pin names below use the XIAO; substitute the DevKit pins from the tabl
 
 **PC817 risks:** it turns off slowly (tens of µs) against a 104 µs bit, its LED loads the red line, and as TX it may not sink enough current to pull red low. That's why TX defaults to the MOSFET.
 
+### Circuit B: BC337 NPN (the PCB circuit)
+
+Three identical inverting stages, all through-hole. This is what [the PCB](pcb.md) uses; the breadboard drawing is
+[`breadboard-bc337.svg`](breadboard-bc337.svg) and the schematic [`schematic-bc337.svg`](schematic-bc337.svg).
+
+```
+ TX:   uart_tx_pin ──[R1 1k]──┬── Q1 base       Q1 collector ── RED
+                              [R2 10k]          Q1 emitter ──── WHITE / GND
+ GND ─────────────────────────┘
+
+ RX:   RED ──[R3 47k]──┬── Q2 base          3V3 ──[R5 10k]──┬── uart_rx_pin
+                       [R4 10k]                             Q2 collector
+ WHITE / GND ──────────┘                                    Q2 emitter ── GND
+
+ OBST: BLACK ──[R6 22k ⚠]──┬── Q3 base      3V3 ──[R8 10k]──┬── input_obst_pin
+                           [R7 10k]                         Q3 collector
+ WHITE / GND ──────────────┘                                Q3 emitter ── GND
+```
+
+- Every stage inverts, which is what esphome-ratgdo's inverted UART expects. RED idles high, so Q2 is on and RX idles
+  low. TX idles low, so Q1 is off and RED stays high.
+- The obstruction stage inverts too. That's harmless: ratgdo counts falling edges of the 7 ms pulses, and an
+  inverted pulse train has as many of them.
+- ⚠ **Obstruction:** Q3 only switches off if BLACK's low pulses pull the base below about 0.6 V. With 22k/10k that
+  needs BLACK to drop under about 2 V. If BLACK's lows sit higher, Q3 stays on, ratgdo sees no edges and reports
+  `blocked`, which matches the installed node. Measure BLACK–WHITE (a scope shows the pulse lows), then change R6/R7
+  to suit.
+- The GPIO never sees more than 3.3 V: each GPIO sits on a collector pulled up to 3V3, or on a base held by a divider.
+
 ## Bench test without an opener
 
 `firmware/bench-loopback.yaml` sends `55 AA 0F F0` every 2 s out of TX and reads it back on RX through a fake bus:
@@ -133,4 +162,5 @@ Use any two free GPIOs on the Meshtastic radio. Examples (⚠ verify against you
 
 ## PCB
 
-Once the breadboard results are in, lay out a small 2-layer board in KiCad: a socket for the ESP32 board, a 3-way screw terminal for red/white/black, a 4-pin header for the radio (TX, RX, GND, 5 V), a solder jumper for J1, and footprints for both TX options. Keep 12 V traces away from GPIO traces.
+A carrier board for the ESP32 DevKit V1 with circuit B, a 12 V → 5 V supply and terminal blocks is designed and
+DRC-clean, but not yet built: [pcb.md](pcb.md). Gerbers are in [`pcb/`](../pcb/).

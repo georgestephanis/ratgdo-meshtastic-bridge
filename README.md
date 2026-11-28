@@ -68,7 +68,8 @@ command:  GDO1!<close|open|stop|light_on|light_off|status>
 | Part | Notes |
 |---|---|
 | ESP32 board(s) | **ESP32 DevKit V1** (ESP32-WROOM-32, same chip as upstream ratgdo v2.5) or **Seeed XIAO ESP32-C6**, one per device, in any mix. Board files: `firmware/boards/`. |
-| Opener interface | ratgdo v2.5-style level shifting: MOSFET, PC817 optocouplers, or a hybrid. See [docs/hardware.md](docs/hardware.md). |
+| Opener interface | ratgdo v2.5-style level shifting: MOSFET, PC817 optocouplers, a hybrid, or BC337 transistors. See [docs/hardware.md](docs/hardware.md). |
+| PCB (optional) | A DevKit V1 carrier board with the BC337 circuit, 12 V → 5 V supply and terminal blocks. Gerbers in `pcb/`. ⚠ Designed, not yet built: [docs/pcb.md](docs/pcb.md). |
 | Meshtastic radio | Any ESP32-S3 or ESP32-C6 Meshtastic node with two free GPIOs (Heltec V3/V4, M5Stack C6L, etc.). It can also be your existing relay node. |
 | Power | USB brick on the opener's ceiling outlet powers both. |
 
@@ -117,7 +118,8 @@ meshtastic/configure_radio.py   enables the radio's serial module (TEXTMSG)
 homeassistant/packages/garage_mesh.yaml           receiving side: sensors, cover, command script
 homeassistant/packages/garage_mesh_display.yaml   receiving side, display only: sensors + status request
 homeassistant/dashboards/garage_mesh.yaml         dashboard view for either package
-docs/                        hardware, radio, ESP-NOW hub, HA, and the future in-radio ESP-NOW idea
+pcb/ratgdo-mesh-bridge-v1-gerber.zip   garage node carrier board (EasyEDA Gerber export)
+docs/                        hardware, PCB, radio, ESP-NOW hub, HA, and the future in-radio ESP-NOW idea
 ```
 
 ## Credits
